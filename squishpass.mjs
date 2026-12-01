@@ -14,7 +14,7 @@ const __dirname = path.dirname(__filename);
 // =============================================================================
 const PERSISTENCE_FILE = "last_post_data.json";
 const THREAD_ID = "1476295145371467908"; 
-const BASE_BOARD = './images/base board.jpg'; 
+const BASE_BOARD = './images/base board.png'; 
 const OUTPUT_IMAGE = './images/final_discord_board.jpg';
 const PORT = process.env.PORT || 3000;
 
@@ -99,7 +99,7 @@ async function updateAndSyncDiscord() {
         .join("\n") || "None yet!";
     
     const content = `⭐ **SQUISH PASS UPDATE!**\n` +
-                    `**Total Points:** ${totalPoints} | **Current Level:** ${currentLevel} | **Multiplier:** ${squishState.multiplier}x\n\n` +
+                    `**Total Points:** ${totalPoints} | **Current Level:** ${currentLevel} \vert{} **Multiplier:**${squishState.multiplier}x\n\n` +
                     `**Rewards Unlocked:**\n${fullUnlockedList}\n\n` +
                     `🎯 **Next Milestone:** ${pointsNeeded} points to unlock **${LEVEL_DATA[nextLvl].reward}**\n` +
                     `💖 **Support the stream to unlock the next milestone!**`;
@@ -115,13 +115,7 @@ async function updateAndSyncDiscord() {
 
     const parsedSecret = new URL(webhookUrl.trim());
     const pathParts = parsedSecret.pathname.split('/').filter(Boolean);
-    const baseEndpoint = `${parsedSecret.origin}/${pathParts[0]}/${pathParts[1]}/${pathParts[2]}/${pathParts[3]}`;
-    
-    let targetUrl = lastPostData.message_id ? `${baseEndpoint}/messages/${lastPostData.message_id}` : baseEndpoint;
-    const finalUrl = new URL(targetUrl);
-    finalUrl.searchParams.set('thread_id', THREAD_ID);
-    
-    const uniqueAttachmentName = `board_${Date.now()}.jpg`;
+    const baseEndpoint = `${parsedSecret.origin}/${pathParts[0]}/${pathParts[1]}/${pathParts[2]}/${pathParts[3]}`;  let targetUrl = lastPostData.message_id ? `${baseEndpoint}/messages/${lastPostData.message_id}` : baseEndpoint; const finalUrl = new URL(targetUrl); finalUrl.searchParams.set('thread_id', THREAD_ID);  const uniqueAttachmentName = `board_${Date.now()}.jpg`;
 
     const formData = new FormData();
     formData.append('files[0]', new Blob([fs.readFileSync(finalImagePath)]), uniqueAttachmentName);
@@ -194,7 +188,7 @@ if (process.env.CI) {
         // Apply active multiplier and add cumulatively to existing points
         const finalAddedPoints = incomingIncrement * squishState.multiplier;
         squishState.totalPoints = parseFloat(Math.max(0, squishState.totalPoints + finalAddedPoints).toFixed(2));
-        console.log(`Added incremental points from CI: ${finalAddedPoints} (Raw: ${incomingIncrement}, Multiplier: ${squishState.multiplier}x). New Total: ${squishState.totalPoints}`);
+        console.log(`Added incremental points from CI: ${finalAddedPoints} (Raw: ${incomingIncrement}, Multiplier:${squishState.multiplier}x). New Total: ${squishState.totalPoints}`);
     } else {
         console.warn("No valid POINTS environment variable provided, using existing disk state.");
     }
@@ -362,6 +356,4 @@ if (process.env.CI) {
     });
 
     server.listen(PORT, () => {
-        console.log(`Unified SquishPass bot & web server running on port ${PORT}`);
-    });
-}
+        console.log(`Unified SquishPass bot & web server
