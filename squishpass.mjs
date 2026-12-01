@@ -14,8 +14,7 @@ const __dirname = path.dirname(__filename);
 // =============================================================================
 const PERSISTENCE_FILE = "last_post_data.json";
 const THREAD_ID = "1476295145371467908"; 
-const BACKGROUND_IMAGE = './images/background.jpg'; 
-const BASE_BOARD = './images/base_board.png'; 
+const BASE_BOARD = './images/base board.jpg'; 
 const OUTPUT_IMAGE = './images/final_discord_board.jpg';
 const PORT = process.env.PORT || 3000;
 
@@ -25,27 +24,27 @@ const PORT = process.env.PORT || 3000;
 // =============================================================================
 const LEVEL_DATA = {
     0: { points: 0, reward: "Squish Pass Start", description: "The journey begins!" },
-    1: { points: 5, reward: "X3 HONEYBUNS", description: "Triple HoneyBuns active!" },
-    2: { points: 10, reward: "MUSIC MADNESS", description: "Music tournament stream!" },
+    1: { points: 5, reward: "X3 HONEY BUNS", description: "Triple HoneyBuns active!" },
+    2: { points: 10, reward: "TIER LISTS", description: "Tier list stream!" },
     3: { points: 20, reward: "X1.25 SQUISH POINTS", description: "1.25x squish points boost!" },
     4: { points: 30, reward: "TV TIME", description: "TV watch stream!" },
     5: { points: 45, reward: "+5 HOURS", description: "5 extra hours added." },
     6: { points: 69, reward: "WALKING STREAM", description: "Out & about walking stream!" },
-    7: { points: 95, reward: "$10 GIVEAWAY!", description: "Community giveaway!" },
-    8: { points: 125, reward: "X5 HONEYBUNS", description: "5x HoneyBuns active!" },
+    7: { points: 95, reward: "$10 GIVE AWAY", description: "$10 community giveaway!" },
+    8: { points: 125, reward: "X5 HONEY BUNS", description: "5x HoneyBuns active!" },
     9: { points: 155, reward: "ARTS & CRAFTS", description: "Creative crafting stream!" },
     10: { points: 185, reward: "X1.5 SQUISH POINTS", description: "1.5x squish points boost!" },
     11: { points: 215, reward: "MOVIE TIME", description: "Movie watch party unlocked!" },
     12: { points: 250, reward: "+10 HOURS", description: "10 extra hours added." },
     13: { points: 285, reward: "SHIRTLESS STREAM", description: "Shirtless stream unlocked!" },
-    14: { points: 325, reward: "$20 GIVEAWAY", description: "Mid-pass cash drop!" },
-    15: { points: 370, reward: "X10 HONEYBUNS", description: "Massive 10x HoneyBuns active!" },
+    14: { points: 325, reward: "$20 GIVE AWAY", description: "$20 community giveaway!" },
+    15: { points: 370, reward: "X10 HONEY BUNS", description: "Massive 10x HoneyBuns active!" },
     16: { points: 420, reward: "KARAOKE PARTY", description: "Live singing stream!" },
     17: { points: 470, reward: "X2 SQUISH POINTS", description: "Double squish points boost!" },
     18: { points: 525, reward: "COOKING TIME", description: "Cooking stream!" },
     19: { points: 580, reward: "+20 HOURS", description: "Huge time bank deposit." },
     20: { points: 635, reward: "WORKOUT STREAM", description: "Fitness session!" },
-    21: { points: 700, reward: "$30 GIVEAWAY", description: "Final milestone cash giveaway!" }
+    21: { points: 700, reward: "$30 GIVE AWAY", description: "$30 final milestone giveaway!" }
 };
 
 // =============================================================================
@@ -147,7 +146,7 @@ async function updateAndSyncDiscord() {
                 current_level: currentLevel,
                 points_needed: pointsNeeded,
                 next_reward: LEVEL_DATA[nextLvl].reward,
-                image_name: `sp ${currentLevel}.png`,
+                image_name: `hex cover ${currentLevel}.png`,
                 multiplier: squishState.multiplier,
                 last_update: new Date().toISOString()
             });
@@ -162,17 +161,20 @@ async function updateAndSyncDiscord() {
 
 async function generatorBoardImageInternal(currentLevel) {
     const level = Math.min(Math.max(currentLevel, 0), 21);
-    const overlayPath = `./images/sp ${level}.png`;
+    const overlayPath = `./images/hex cover ${level}.png`;
 
     if (!fs.existsSync('./images')) fs.mkdirSync('./images', { recursive: true });
-    if (!fs.existsSync(BACKGROUND_IMAGE)) throw new Error(`Missing background image: ${BACKGROUND_IMAGE}`);
     if (!fs.existsSync(BASE_BOARD)) throw new Error(`Missing base board image: ${BASE_BOARD}`);
     if (!fs.existsSync(overlayPath)) throw new Error(`Missing level overlay image: ${overlayPath}`);
 
-    await sharp(BACKGROUND_IMAGE)
+    const baseMeta = await sharp(BASE_BOARD).metadata();
+    const resizedOverlay = await sharp(overlayPath)
+        .resize(baseMeta.width, baseMeta.height, { fit: 'fill' })
+        .toBuffer();
+
+    await sharp(BASE_BOARD)
         .composite([
-            { input: BASE_BOARD, top: 0, left: 0, blend: 'over' },
-            { input: overlayPath, top: 0, left: 0, blend: 'over', opacity: 0.75 }
+            { input: resizedOverlay, top: 0, left: 0, blend: 'over', opacity: 1 }
         ])
         .toFile(OUTPUT_IMAGE);
 
@@ -312,11 +314,11 @@ if (process.env.CI) {
     app.post('/api/multiplier', (req, res) => {
         const { mult, amount } = req.body;
         const val = Number(mult !== undefined ? mult : amount);
-        if ([1, 2, 3, 4, 5].includes(val)) {
+        if ([1, 1.25, 1.5, 2, 3, 4, 5].includes(val)) {
             enqueueEvent({ type: 'SET_MULTIPLIER', amount: val });
             res.json({ success: true, multiplier: val });
         } else {
-            res.status(400).json({ error: "Invalid multiplier value (must be 1-5)" });
+            res.status(400).json({ error: "Invalid multiplier value" });
         }
     });
 
